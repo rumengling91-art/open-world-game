@@ -39,7 +39,11 @@ function interactTarget() {
 function doInteract() {
   const t = interactTarget();
   if (!t) return;
-  if (t.kind === 'npc') { toast(`${t.obj.name}: “${t.obj.line}”`); return; }
+  if (t.kind === 'npc') {
+    if (window.EmberSound) EmberSound.talk();
+    toast(`${t.obj.name}: “${t.obj.line}”`);
+    return;
+  }
   t.obj.lit = true;
   state.questIdx = QUEST_ORDER.findIndex((i) => !BEACONS[i].lit);
   spawnWolves(2);

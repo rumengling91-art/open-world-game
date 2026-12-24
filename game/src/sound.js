@@ -181,6 +181,16 @@ window.EmberSound = (() => {
     }, 4200 + Math.random() * 6500);
   }
 
+  // Talking to a villager: a short warm blip, pitch wandering a little so
+  // repeated conversations do not sound like the same button press.
+  function talk() {
+    if (!ensureContext()) return;
+    const t = ac.currentTime;
+    const base = 620 + Math.random() * 180;
+    tone(base, t, 0.12, 'triangle', 0.09, base * 1.18);
+    tone(base * 1.5, t + 0.09, 0.14, 'triangle', 0.06, base * 1.32);
+  }
+
   function toggleMute() {
     muted = !muted;
     if (master && ac) {
@@ -195,6 +205,7 @@ window.EmberSound = (() => {
     shard,
     swing,
     hurt,
+    talk,
     toggleMute,
     isMuted: () => muted,
   };

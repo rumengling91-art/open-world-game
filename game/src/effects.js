@@ -216,12 +216,37 @@ window.EmberEffects = (() => {
     ctx.restore();
   }
 
+  // Sprint dust: when the player runs, soft puffs kick up behind their
+  // heels. Positions are derived from the walk cycle so no state is kept.
+  function drawSprintDust(ctx, cv, state, now) {
+    if (!state.p || state.won) return;
+    const cam = cameraFor(cv, state);
+    const px = state.p.x - cam.x;
+    const py = state.p.y - cam.y + 26;
+    const running = state.keys && state.keys.shift;
+    if (!running) return;
+    ctx.save();
+    for (let i = 0; i < 5; i++) {
+      const phase = (now / 240 + i * 0.37) % 1;
+      const back = 14 + phase * 34;
+      const x = px - Math.cos(state.p.dir) * back + Math.sin(i * 2.4) * 5;
+      const y = py - Math.sin(state.p.dir) * back * 0.6 - phase * 7;
+      const alpha = (1 - phase) * 0.28;
+      ctx.fillStyle = `rgba(226,214,190,${alpha})`;
+      ctx.beginPath();
+      ctx.arc(x, y, 4 + phase * 8, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
   function draw(ctx, cv, state, now) {
     if (!ctx || !cv || !state) return;
     drawUnlitSparkles(ctx, cv, state, now);
     drawBeaconEmbers(ctx, cv, state, now);
     drawFireflies(ctx, cv, state, now);
     drawDawnRays(ctx, cv, state, now);
+    drawSprintDust(ctx, cv, state, now);
     drawHurtFlash(ctx, cv, state);
     // Keep a tiny public readout for debugging overlays and tests.
     draw.lastLit = litCount();
